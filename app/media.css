@@ -1,0 +1,58 @@
+/* ==========================================================================
+   PRODUCT PHOTOS + LIST RENDERING COST (all screens, all devices).
+   1. Full-bleed photos: every product photo fills its frame edge to edge - no tinted gutters, no photo shrunk in the middle, never stretched.
+      The <img> is pinned with position:absolute + inset:0 because most frames get their height from aspect-ratio (or a grid), where
+      height:100% does not resolve and a tall photo grew past the frame and was clipped from the TOP instead of the middle.
+      Frames: Kasir tile, Produk card, Overview menu, Inventory thumbs (Kasir's own rule lives in kasir-menu.css).
+   2. Phones and tablets get lighter card shadows. (content-visibility on the cards was tried and removed: profiling showed no gain.)
+   Loaded after the page stylesheets and before fast.css. Only tokens, no hard-coded theme colours.
+   ========================================================================== */
+
+.catalog-product-media,
+.ov-menu-img,
+.iv-thumb,
+.iv-alert-thumb { position: relative; overflow: hidden; }
+
+.catalog-product-media > img,
+.ov-menu-img > img,
+.iv-thumb > img,
+.iv-alert-thumb > img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+/* A fixed ratio per frame keeps every card of a grid the same size whatever shape the photo has. */
+.ov-menu-img { aspect-ratio: 4 / 3; }
+
+/* Touch devices: big blurred shadows on dozens of cards are the most expensive thing to paint while scrolling. */
+@media (hover: none) and (pointer: coarse) {
+  .ks-page .ks-menu .ks-tile,
+  .product-catalog-grid .catalog-product-card { box-shadow: 0 1px 2px rgba(16,24,40,.08) !important; }
+  .ks-oc { box-shadow: none; }
+}
+
+/* Riwayat Transaksi: a pending or cancelled order no longer wears the green "Berhasil" chip. */
+.transaction-card .transaction-success.is-pending { color: #b45309 !important; background: color-mix(in srgb,#d99100 13%,var(--surface)) !important; border-color: color-mix(in srgb,#d99100 38%,transparent) !important; }
+.transaction-card .transaction-success.is-cancelled { color: #e5484d !important; background: color-mix(in srgb,#e5484d 10%,var(--surface)) !important; border-color: color-mix(in srgb,#e5484d 34%,transparent) !important; }
+
+/* Pengaturan: one group at a time (Tampilan / Cabang / Akun). */
+.st-tabs { display: flex; gap: 6px; margin: 0 0 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb,var(--ink) 4%,var(--surface)); }
+.st-tabs::-webkit-scrollbar { display: none; }
+.st-tabs button { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; min-width: max-content; height: 44px; padding: 0 16px; color: var(--muted); white-space: nowrap; border: 0; border-radius: 14px; background: transparent; font: 800 13.5px Manrope,sans-serif; cursor: pointer; transition: color .15s ease, background-color .15s ease; }
+.st-tabs button:hover { color: var(--ink); }
+.st-tabs button.on { color: var(--ink); background: var(--surface); box-shadow: 0 1px 4px rgba(16,24,40,.14), inset 0 0 0 1px var(--line); }
+.st-tabs button:focus-visible { outline: 2px solid var(--accent,#ff5a2c); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .st-tabs button { transition: none; } }
+
+/* Produk: "load more" under the card grid. */
+.catalog-more { display: block; width: min(420px,100%); height: 48px; margin: 18px auto 6px; color: var(--ink); border-radius: 16px; border: 1.5px dashed var(--line); background: transparent; font: 800 13.5px Manrope,sans-serif; cursor: pointer; transition: border-color .15s ease; }
+.catalog-more:hover { border-color: var(--accent,#ff5a2c); }

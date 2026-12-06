@@ -1,0 +1,115 @@
+/* ==========================================================================
+   NAVIGATION SHELL (components/dashboard/sidebar.tsx, mobile-nav.tsx, lib/nav-mode.ts).
+   `data-nav` on <main class="shell"> decides everything:
+     full     desktop >= 1025px: grouped sidebar, 292px
+     rail     tablet 768-1024px (and a collapsed desktop): icon-only, 84px, tooltip
+     overlay  tablet with the menu open: the full look laid over the content (content keeps the rail width)
+     bottom   phone <= 767px: bottom bar + "Lainnya" sheet, no sidebar
+   globals.css still carries the old sidebar rules (almost all !important); these selectors are one attribute more specific, so they win
+   without touching it. Colours come from theme tokens, so dark mode follows. Nothing here animates layout: widths switch instantly.
+   ========================================================================== */
+
+/* ---- geometry: one variable that every other rule already reads ---- */
+main.shell[data-nav="full"] { --mie-sidebar-width: 292px !important; }
+main.shell[data-nav="rail"], main.shell[data-nav="overlay"] { --mie-sidebar-width: 84px !important; }
+main.shell[data-nav="bottom"] { --mie-sidebar-width: 0px !important; --mnav-h: calc(66px + env(safe-area-inset-bottom,0px)); }
+main.shell[data-nav] > .main { margin-left: var(--mie-sidebar-width) !important; width: calc(100% - var(--mie-sidebar-width)) !important; }
+main.shell[data-nav="bottom"] > .main { padding-bottom: calc(var(--mnav-h) + 6px) !important; }
+
+@media (min-width: 768px) {
+  /* the order detail overlay used a literal 258px between 768 and 1100px */
+  main.shell[data-nav] .order-detail-backdrop { left: var(--mie-sidebar-width,0px) !important; width: calc(100vw - var(--mie-sidebar-width,0px)) !important; }
+}
+
+/* ---- sidebar ---- */
+main.shell[data-nav="full"] .sidebar { width: 292px !important; min-width: 292px !important; }
+main.shell[data-nav="rail"] .sidebar { width: 84px !important; min-width: 84px !important; padding: 18px 12px 12px !important; }
+main.shell[data-nav="overlay"] .sidebar { width: 292px !important; min-width: 292px !important; z-index: 1001 !important; box-shadow: 24px 0 60px rgba(8,12,18,.28) !important; }
+main.shell[data-nav="bottom"] .sidebar { display: none !important; }
+main.shell[data-nav="bottom"] .hamb, main.shell[data-nav="bottom"] .pos-topbar .hamb { display: none !important; }
+main.shell[data-nav="overlay"] > .backdrop { position: fixed !important; inset: 0 !important; z-index: 999 !important; display: block !important; width: 100vw !important; height: 100dvh !important; padding: 0 !important; border: 0 !important; background: rgba(8,12,18,.42) !important; }
+
+.sidebar .nav-groups { display: grid; gap: 2px; align-content: start; }
+.sidebar .nav-group { display: grid; }
+.sidebar .nav-group + .nav-group { margin-top: 4px; }
+.sidebar nav.nav-collapsed { display: none !important; }
+.sidebar .nav-group-head { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; margin: 8px 0 2px; padding: 0 15px; color: var(--muted); text-align: left; border: 0; border-radius: 10px; background: transparent; font: 800 11px Manrope,sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: color .15s ease, background-color .15s ease; }
+.sidebar .nav-group-head:hover { color: var(--ink); background: color-mix(in srgb,var(--ink) 4%,transparent); }
+.sidebar .nav-group-head > span { flex: 1; }
+.sidebar .nav-group-head svg { flex: none; transition: transform .18s ease; }
+.sidebar .nav-group[data-open="false"] .nav-group-head svg { transform: rotate(-90deg); }
+
+.sidebar .brand { position: relative; display: flex; align-items: center; gap: 12px; }
+.sidebar .brand-logo { flex: none; }
+.sidebar .brand-text { display: grid; flex: 1; min-width: 0; }
+.sidebar .nav-toggle { display: grid; flex: none; place-items: center; width: 38px; height: 38px; margin-left: auto; color: var(--muted); border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+.sidebar .nav-toggle:hover { color: var(--accent,#ff5a2c); border-color: color-mix(in srgb,var(--accent,#ff5a2c) 50%,var(--line)); }
+.sidebar .nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar nav button { position: relative; }
+.sidebar .side-bottom > button.is-current { color: var(--accent,#ff5a2c) !important; background: color-mix(in srgb,var(--accent,#ff5a2c) 9%,transparent) !important; }
+
+.nav-badge { display: inline-grid !important; flex: none; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding: 0 6px; color: #fff; border-radius: 99px; background: var(--accent,#ff5a2c); font: 800 11px Manrope,sans-serif !important; font-style: normal; font-variant-numeric: tabular-nums; line-height: 1; }
+.nav-badge.inline { margin-left: 0; }
+.sidebar nav button.active .nav-badge { margin-right: 14px; }
+
+/* ---- rail: icons only ---- */
+main.shell[data-nav="rail"] .sidebar .brand { flex-direction: column; gap: 12px; padding: 4px 0 14px !important; margin-bottom: 10px !important; }
+main.shell[data-nav="rail"] .sidebar .brand-text, main.shell[data-nav="rail"] .sidebar .nav-label, main.shell[data-nav="rail"] .sidebar .user span { display: none !important; }
+main.shell[data-nav="rail"] .sidebar .nav-toggle { margin-left: 0; }
+main.shell[data-nav="rail"] .sidebar .nav-group + .nav-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+main.shell[data-nav="rail"] .sidebar nav button,
+main.shell[data-nav="rail"] .sidebar .side-bottom > button { justify-content: center !important; width: 100% !important; padding: 0 !important; gap: 0 !important; }
+main.shell[data-nav="rail"] .sidebar nav button:hover,
+main.shell[data-nav="rail"] .sidebar .side-bottom > button:hover { transform: none !important; }
+main.shell[data-nav="rail"] .sidebar nav button.active::after { right: 3px; height: 22px; }
+main.shell[data-nav="rail"] .sidebar .nav-badge { position: absolute; top: 5px; right: 5px; min-width: 18px; height: 18px; margin: 0 !important; padding: 0 5px; font-size: 10px !important; box-shadow: 0 0 0 2px var(--surface); }
+main.shell[data-nav="rail"] .sidebar .user { justify-content: center !important; padding: 12px 0 0 !important; }
+/* the rail has no room to scroll sideways, and a short window still must reach every icon */
+main.shell[data-nav="rail"] .sidebar { overflow-x: hidden !important; overflow-y: auto !important; scrollbar-width: none; }
+main.shell[data-nav="rail"] .sidebar::-webkit-scrollbar { display: none; }
+
+.nav-tip { position: fixed; left: 92px; z-index: 1100; padding: 7px 11px; color: #fff; white-space: nowrap; border-radius: 10px; background: #141922; box-shadow: 0 12px 28px -10px rgba(8,12,20,.55); font: 700 12.5px Manrope,sans-serif; pointer-events: none; transform: translateY(-50%); animation: nav-tip-in .12s ease-out; }
+.nav-tip::before { content: ""; position: absolute; top: 50%; left: -4px; width: 8px; height: 8px; border-radius: 2px; background: inherit; transform: translateY(-50%) rotate(45deg); }
+@keyframes nav-tip-in { from { opacity: 0; transform: translateY(-50%) translateX(-4px); } }
+
+/* ---- phone: bottom bar ---- */
+.mnav, .more-backdrop, .more-sheet { display: none; }
+main.shell[data-nav="bottom"] .mnav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 120; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); height: var(--mnav-h); padding: 6px 6px env(safe-area-inset-bottom,0px); border-top: 1px solid var(--line); background: var(--surface); box-shadow: 0 -12px 32px -20px rgba(16,24,40,.3); }
+.mnav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 54px; padding: 0; color: var(--muted); border: 0; border-radius: 16px; background: transparent; font: 700 11px Manrope,sans-serif; -webkit-tap-highlight-color: transparent; }
+.mnav-ico { position: relative; display: grid; place-items: center; width: 50px; height: 30px; border-radius: 15px; transition: background-color .16s ease, color .16s ease; }
+.mnav button.active { color: var(--accent,#ff5a2c); }
+.mnav button.active .mnav-ico { background: color-mix(in srgb,var(--accent,#ff5a2c) 14%,transparent); }
+.mnav button.active .mnav-label { font-weight: 800; }
+.mnav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mnav .nav-badge { position: absolute; top: -4px; right: 2px; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; font-size: 10px !important; box-shadow: 0 0 0 2px var(--surface); }
+
+main.shell[data-nav="bottom"] .more-backdrop { position: fixed; inset: 0; z-index: 130; display: block; padding: 0; border: 0; background: rgba(8,12,18,.5); animation: more-fade .18s ease-out; }
+main.shell[data-nav="bottom"] .more-sheet { position: fixed; right: 0; bottom: 0; left: 0; z-index: 131; display: flex; flex-direction: column; gap: 14px; max-height: min(88dvh,640px); padding: 14px 16px calc(16px + env(safe-area-inset-bottom,0px)); overflow-y: auto; overscroll-behavior: contain; color: var(--ink); border: 1px solid var(--line); border-bottom: 0; border-radius: 26px 26px 0 0; background: var(--surface); box-shadow: 0 -24px 60px -24px rgba(8,12,20,.55); animation: more-up .24s cubic-bezier(.22,.61,.36,1); }
+.more-sheet header { display: flex; align-items: center; gap: 12px; }
+.more-user { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
+.more-user > div { display: grid; flex: none; place-items: center; width: 42px; height: 42px; color: var(--accent,#ff5a2c); border-radius: 14px; background: color-mix(in srgb,var(--accent,#ff5a2c) 12%,var(--surface)); font: 800 16px Manrope,sans-serif; }
+.more-user span { display: grid; min-width: 0; }
+.more-user b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 14px Manrope,sans-serif; }
+.more-user small { color: var(--muted); font-size: 12px; }
+.more-close { display: grid; flex: none; place-items: center; width: 42px; height: 42px; color: var(--ink); border-radius: 13px; border: 1px solid var(--line); background: color-mix(in srgb,var(--ink) 4%,var(--surface)); }
+.more-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.more-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 88px; padding: 10px 6px; color: var(--ink); text-align: center; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb,var(--ink) 3%,var(--surface)); font: 700 12.5px Manrope,sans-serif; }
+.more-grid button.active { color: var(--accent,#ff5a2c); border-color: color-mix(in srgb,var(--accent,#ff5a2c) 45%,var(--line)); background: color-mix(in srgb,var(--accent,#ff5a2c) 9%,var(--surface)); }
+.more-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.more-logout { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; color: #e5484d; border-radius: 16px; border: 1px solid color-mix(in srgb,#e5484d 32%,var(--line)); background: color-mix(in srgb,#e5484d 7%,var(--surface)); font: 800 14px Manrope,sans-serif; }
+@keyframes more-fade { from { opacity: 0; } }
+@keyframes more-up { from { opacity: .5; transform: translateY(40px); } }
+
+/* ---- Kasir and other fixed layers above the bottom bar ---- */
+main.shell[data-nav="bottom"] .ks-page { padding-bottom: calc(104px + var(--mnav-h)); }
+main.shell[data-nav="bottom"] .ks-dock-wrap { bottom: calc(var(--mnav-h) + 10px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-tip, .more-backdrop, .more-sheet { animation: none !important; }
+  .sidebar .nav-group-head svg, .mnav-ico { transition: none; }
+}
+
+/* Keluar is shown again in the sidebar (globals.css hid it; the brief asks for logout to be easy to find). Quiet by default, red on hover. */
+.sidebar .side-bottom > button.logout { display: flex !important; color: var(--muted) !important; }
+.sidebar .side-bottom > button.logout:hover { color: #e5484d !important; background: color-mix(in srgb,#e5484d 8%,transparent) !important; }
+.sidebar .side-bottom > button.logout svg { color: currentColor !important; }
